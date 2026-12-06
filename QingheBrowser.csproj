@@ -1,0 +1,50 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>QingheBrowser</AssemblyName>
+    <RootNamespace>Qinghe</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AssemblyTitle>轻和浏览器</AssemblyTitle>
+    <Product>轻和浏览器</Product>
+    <Company>Qinghe</Company>
+    <!-- v5: the shipped build finally reports its own version (v4 still said 3.0.0). -->
+    <FileVersion>5.0.0.0</FileVersion>
+    <AssemblyVersion>5.0.0.0</AssemblyVersion>
+    <Version>5.0.0</Version>
+    <InformationalVersion>5.0.0 (2026.12)</InformationalVersion>
+    <Copyright>© 2026 Qinghe Browser · Developer xiaochen</Copyright>
+    <!-- v5: the exe finally carries the product icon (v4 embedded the PNG for the shell
+         but never set ApplicationIcon, so the exe and taskbar showed the default icon). -->
+    <ApplicationIcon>app-icon.ico</ApplicationIcon>
+    <SatelliteResourceLanguages>zh-Hans</SatelliteResourceLanguages>
+    <StartupObject>Qinghe.Program</StartupObject>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <DebugType>none</DebugType>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CA1416;WFO5001</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4314.35" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Embedded so the shell can build its window icon without an external image file. -->
+    <EmbeddedResource Include="app-icon.png" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The UI layer for internal pages (new tab, settings, history...) is plain
+         HTML/CSS/JS that ships next to the exe. It is 100% reusable by the macOS /
+         mobile ports and can be tweaked without recompiling the shell. -->
+    <Content Include="web\**\*.*">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+
+</Project>

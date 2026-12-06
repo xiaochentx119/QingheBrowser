@@ -1,0 +1,28 @@
+# 编译产物
+bin/
+obj/
+publish/
+
+# Visual Studio / Rider / VS Code
+.vs/
+.idea/
+.vscode/
+*.user
+*.suo
+*.userprefs
+
+# 构建日志与临时文件
+*.log
+*.tmp
+*.cache
+project.lock.json
+project.assets.json
+
+# 运行时数据（便携模式）
+UserData/
+portable.txt
+
+# 系统文件
+.DS_Store
+Thumbs.db
+desktop.ini

@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>欢迎使用轻和浏览器</title>
+<link rel="stylesheet" href="css/app.css">
+<style>
+  .welcome { max-width: 780px; margin: 0 auto; padding: var(--sp-12) var(--sp-6) var(--sp-10); }
+
+  .hero { display: flex; align-items: center; gap: var(--sp-4); margin-bottom: var(--sp-2); }
+
+  .hero .logo {
+    width: 64px;
+    height: 64px;
+    flex: 0 0 auto;
+    border-radius: var(--r-l);
+    background: var(--md-primary-container);
+    color: var(--md-on-primary-container);
+    display: grid;
+    place-items: center;
+    font-size: 26px;
+    font-weight: 700;
+  }
+
+  .hero h1 { font-size: var(--fs-headline); line-height: var(--lh-title); }
+  .hero p { margin-top: var(--sp-1); color: var(--md-on-surface-variant); font-size: var(--fs-label); }
+
+  .block { margin-top: var(--sp-6); }
+
+  .block > h2 {
+    margin-bottom: var(--sp-3);
+    font-size: var(--fs-label);
+    font-weight: 600;
+    letter-spacing: .5px;
+    color: var(--md-on-surface-variant);
+  }
+
+  .choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sp-3); }
+
+  .choice {
+    padding: var(--sp-4);
+    border: none;
+    border-radius: var(--r-m);
+    background: var(--md-surface-container-low);
+    color: var(--md-on-surface);
+    cursor: pointer;
+    text-align: left;
+    font-size: var(--fs-body);
+    transition: background .12s ease, box-shadow .12s ease;
+  }
+
+  .choice:hover { background: var(--md-surface-container); }
+
+  .choice.on {
+    background: var(--md-secondary-container);
+    color: var(--md-on-secondary-container);
+    box-shadow: inset 0 0 0 2px var(--md-primary);
+  }
+
+  .choice small {
+    display: block;
+    margin-top: var(--sp-1);
+    font-size: var(--fs-label);
+    opacity: .8;
+  }
+
+  .swatches { display: flex; flex-wrap: wrap; gap: var(--sp-3); }
+
+  .mem-card { display: flex; align-items: center; gap: var(--sp-4); padding: var(--sp-5); }
+  .mem-card .txt { flex: 1; }
+  .mem-card b { display: block; }
+  .mem-card small {
+    display: block;
+    margin-top: var(--sp-1);
+    color: var(--md-on-surface-variant);
+    font-size: var(--fs-label);
+    line-height: 18px;
+  }
+
+  .foot { display: flex; align-items: center; gap: var(--sp-3); margin-top: var(--sp-8); }
+  .foot .hint { color: var(--md-on-surface-variant); font-size: var(--fs-label); }
+</style>
+</head>
+<body>
+<div class="welcome">
+  <div class="hero">
+    <div class="logo">轻</div>
+    <div>
+      <h1>欢迎使用轻和浏览器</h1>
+      <p>按你的习惯把界面和内存策略设好，之后随时可以在设置里改。</p>
+    </div>
+  </div>
+
+  <div class="block">
+    <h2>网页配色</h2>
+    <div class="choices" id="schemes">
+      <button class="choice" data-scheme="auto">跟随系统<small>由系统深浅色决定</small></button>
+      <button class="choice" data-scheme="light">始终浅色<small>白底网页</small></button>
+      <button class="choice" data-scheme="dark">始终深色<small>夜里更护眼</small></button>
+    </div>
+  </div>
+
+  <div class="block">
+    <h2>标签栏颜色</h2>
+    <div class="swatches" id="swatches" role="radiogroup" aria-label="标签栏颜色"></div>
+  </div>
+
+  <div class="block">
+    <h2>界面语言</h2>
+    <div class="choices" id="languages" style="grid-template-columns:repeat(2,1fr)">
+      <button class="choice" data-language="zh-CN">简体中文<small>默认</small></button>
+      <button class="choice" data-language="en-US">English<small>英文界面</small></button>
+    </div>
+  </div>
+
+  <div class="block">
+    <h2>省内存</h2>
+    <div class="card mem-card">
+      <div class="txt">
+        <b>开启省内存模式（推荐）</b>
+        <small>后台标签自动挂起、久不用的标签自动休眠，并精简内核缓存。正在播放声音或正在下载的标签页不会被处理。</small>
+      </div>
+      <button class="switch" id="memSwitch" role="switch" aria-checked="true"></button>
+    </div>
+  </div>
+
+  <div class="foot">
+    <button class="btn filled" id="start">开始使用</button>
+    <span class="hint">这些设置稍后都可以在「设置」里修改</span>
+  </div>
+</div>
+
+<script src="js/bridge.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  const $ = (id) => document.getElementById(id);
+  let settings = { colorScheme: "auto", tabStripColor: "", language: "zh-CN", memorySaver: true };
+  let swatches = [{ hex: "", name: "默认" }];
+
+  function paint() {
+    document.querySelectorAll("[data-scheme]").forEach(function (card) {
+      card.classList.toggle("on", card.dataset.scheme === settings.colorScheme);
+    });
+    document.querySelectorAll("[data-language]").forEach(function (card) {
+      card.classList.toggle("on", card.dataset.language === settings.language);
+    });
+    document.querySelectorAll(".color-swatch").forEach(function (sw) {
+      sw.setAttribute("aria-checked", String((sw.dataset.color || "") === (settings.tabStripColor || "")));
+    });
+    $("memSwitch").setAttribute("aria-checked", String(settings.memorySaver !== false));
+  }
+
+  function renderSwatches() {
+    const box = $("swatches");
+    box.innerHTML = "";
+    swatches.forEach(function (entry) {
+      const value = entry.hex || "";
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "color-swatch";
+      btn.setAttribute("role", "radio");
+      btn.title = entry.name;
+      btn.dataset.color = value;
+      if (value) {
+        btn.style.setProperty("--swatch", value);
+        const raw = value.replace("#", "");
+        const lum = (0.299 * parseInt(raw.slice(0, 2), 16) +
+                     0.587 * parseInt(raw.slice(2, 4), 16) +
+                     0.114 * parseInt(raw.slice(4, 6), 16)) / 255;
+        btn.style.setProperty("--swatch-ink", lum < 0.55 ? "#ffffff" : "#1a1b1f");
+      } else {
+        btn.style.setProperty("--swatch", "var(--md-surface-container-lowest)");
+        btn.style.setProperty("--swatch-ink", "var(--md-on-surface)");
+      }
+      const check = document.createElement("span");
+      check.className = "check";
+      check.textContent = "✓";
+      btn.appendChild(check);
+      box.appendChild(btn);
+    });
+  }
+
+  document.querySelectorAll("[data-scheme]").forEach(function (card) {
+    card.addEventListener("click", function () {
+      settings.colorScheme = card.dataset.scheme;
+      paint();
+      QH.post("set", { k: "colorScheme", v: settings.colorScheme });
+    });
+  });
+
+  document.querySelectorAll("[data-language]").forEach(function (card) {
+    card.addEventListener("click", function () {
+      settings.language = card.dataset.language;
+      paint();
+      QH.post("set", { k: "language", v: settings.language });
+      if (QH.state && QH.state.settings) QH.state.settings.language = settings.language;
+      QH.applyLanguage();
+    });
+  });
+
+  document.addEventListener("click", function (event) {
+    const swatch = event.target.closest ? event.target.closest(".color-swatch") : null;
+    if (!swatch) return;
+    settings.tabStripColor = swatch.dataset.color || "";
+    paint();
+    QH.post("set", { k: "tabStripColor", v: settings.tabStripColor });
+  });
+
+  $("memSwitch").addEventListener("click", function () {
+    settings.memorySaver = settings.memorySaver === false;
+    paint();
+    QH.post("set", { k: "memorySaver", v: settings.memorySaver });
+    QH.post("set", { k: "memoryMode", v: settings.memorySaver ? "frugal" : "balanced" });
+  });
+
+  $("start").addEventListener("click", function () {
+    QH.post("action", { a: "finishWelcome" });
+  });
+
+  QH.ready("welcome").then(function (payload) {
+    if (payload) {
+      const s = payload.settings || {};
+      settings.colorScheme = s.colorScheme || "auto";
+      settings.tabStripColor = s.tabStripColor || "";
+      settings.language = s.language || "zh-CN";
+      settings.memorySaver = s.memorySaver !== false;
+      if (payload.swatches && payload.swatches.length) swatches = payload.swatches;
+    }
+    renderSwatches();
+    paint();
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>关于轻和</title>
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div class="page" style="max-width:760px">
+  <div class="page-head">
+    <h1 data-i18n="page.about">关于轻和</h1>
+    <span class="spacer"></span>
+    <button class="btn tonal" id="openSettings">打开设置</button>
+  </div>
+
+  <div class="card">
+    <div class="about-hero">
+      <div class="logo" role="img" aria-label="轻和浏览器图标"></div>
+      <div>
+        <h2 id="aboutName">轻和浏览器</h2>
+        <p id="aboutTagline">安静、克制、只保留你真正用得到的东西。</p>
+      </div>
+    </div>
+    <div class="rows">
+      <dl class="kv">
+        <dt data-i18n="about.version">浏览器版本</dt>
+        <dd id="aboutVersion">—</dd>
+        <dt data-i18n="about.kernel">内核版本</dt>
+        <dd id="aboutKernel">—</dd>
+        <dt data-i18n="about.developer">开发者</dt>
+        <dd id="aboutDeveloper">—</dd>
+        <dt data-i18n="about.os">操作系统</dt>
+        <dd id="aboutOs">—</dd>
+        <dt data-i18n="about.memory">当前内存占用</dt>
+        <dd id="aboutMemory">—</dd>
+        <dt data-i18n="about.dataDir">数据目录</dt>
+        <dd id="aboutDataDir" class="mono small">—</dd>
+      </dl>
+      <div class="setting">
+        <div class="label"><b data-i18n="about.language">界面语言</b><span>内置页面立即切换；地址栏与网页的语言偏好需要重启后生效</span></div>
+        <div class="control">
+          <select class="field" id="languageSelect">
+            <option value="zh-CN">简体中文</option>
+            <option value="en-US">English</option>
+          </select>
+        </div>
+      </div>
+      <div class="setting">
+        <div class="label"><b>键盘快捷键</b><span>查看全部可用快捷键</span></div>
+        <div class="control"><button class="btn tonal" id="showShortcuts">查看</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="js/bridge.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  const $ = (id) => document.getElementById(id);
+
+  function render() {
+    const app = QH.app || {};
+    $("aboutName").textContent = app.name || "轻和浏览器";
+    $("aboutVersion").textContent = (app.version || "—") + (app.build ? "（" + app.build + "）" : "");
+    $("aboutKernel").textContent = app.webView ? "Chromium / WebView2 " + app.webView : "—";
+    $("aboutDeveloper").textContent = app.developer || "—";
+    $("aboutOs").textContent = app.os || "—";
+    $("aboutMemory").textContent = app.memory || "—";
+    $("aboutDataDir").textContent = app.dataDir || "—";
+
+    const select = $("languageSelect");
+    if (QH.settings && QH.settings.language) select.value = QH.settings.language;
+
+    QH.applyI18n(document);
+  }
+
+  $("languageSelect").addEventListener("change", function () {
+    QH.post("set", { k: "language", v: $("languageSelect").value });
+    // The shell keeps its own settings copy; mirror locally so the page switches at once
+    // instead of waiting for the next state broadcast.
+    if (QH.state && QH.state.settings) QH.state.settings.language = $("languageSelect").value;
+    QH.applyLanguage();
+  });
+
+  $("openSettings").addEventListener("click", function () {
+    QH.post("nav", { url: "qinghe://settings#about" });
+  });
+
+  $("showShortcuts").addEventListener("click", function () {
+    QH.post("action", { a: "showShortcuts" });
+  });
+
+  QH.on("init", render);
+  QH.on("language", render);
+
+  QH.ready("about").then(render);
+})();
+</script>
+</body>
+</html>

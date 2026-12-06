@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>轻和主页</title>
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body class="home">
+<div class="home-bg plain" id="bg">
+  <div class="home-inner">
+    <div class="home-hello">
+      <div class="clock" id="clock"></div>
+      <h1 id="hello">你好</h1>
+    </div>
+
+    <form class="searchbar" id="searchForm" autocomplete="off">
+      <div class="engine-wrap">
+        <button type="button" class="engine-btn" id="engineBtn" title="切换搜索引擎">
+          <span class="dot" id="engineDot" style="background:#0F6CBD"></span>
+          <span id="engineName">必应</span>
+          <i class="caret"></i>
+        </button>
+        <div class="engine-menu hidden" id="engineMenu"></div>
+      </div>
+      <input type="search" id="q" data-i18n-placeholder="home.searchPlaceholder" placeholder="搜索或输入网址" autocomplete="off" spellcheck="false">
+      <button type="submit" class="go" title="搜索">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <circle cx="10.5" cy="10.5" r="6.2"></circle>
+          <line x1="15.3" y1="15.3" x2="20.5" y2="20.5"></line>
+        </svg>
+      </button>
+    </form>
+
+    <div class="home-links" id="links"></div>
+  </div>
+</div>
+
+<script src="js/bridge.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  const $ = (id) => document.getElementById(id);
+  let state = null;
+  let engines = [];
+  let currentEngine = null;
+
+  /* ------------------------------------------------------------- greeting */
+
+  function greet() {
+    const now = new Date();
+    const hour = now.getHours();
+    const en = QH.lang() === "en-US";
+    let word = en ? "Hello" : "你好";
+    if (hour < 6) word = en ? "Late night" : "夜深了";
+    else if (hour < 11) word = en ? "Good morning" : "早上好";
+    else if (hour < 13) word = en ? "Good noon" : "中午好";
+    else if (hour < 18) word = en ? "Good afternoon" : "下午好";
+    else word = en ? "Good evening" : "晚上好";
+
+    const name = (state && state.settings && state.settings.greetingName) || "";
+    $("hello").textContent = name ? word + (en ? ", " : "，") + name : word;
+  }
+
+  function tickClock() {
+    const now = new Date();
+    const el = $("clock");
+    if (!el) return;
+    if (QH.lang() === "en-US") {
+      el.textContent = now.toLocaleDateString("en-US", { month: "long", day: "numeric", weekday: "long" }) +
+        " · " + String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
+      return;
+    }
+    const days = ["日", "一", "二", "三", "四", "五", "六"];
+    el.textContent =
+      (now.getMonth() + 1) + " 月 " + now.getDate() + " 日 · 星期" + days[now.getDay()] +
+      " · " + String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
+  }
+
+  /* ---------------------------------------------------------------- engine */
+
+  function setEngine(engine) {
+    if (!engine) return;
+    currentEngine = engine;
+    $("engineName").textContent = engine.name;
+    $("engineDot").style.background = engine.color || "#0B57D0";
+    $("q").placeholder = QH.lang() === "en-US"
+      ? "Search with " + engine.name + " or type a URL"
+      : "在" + engine.name + "中搜索，或输入网址";
+  }
+
+  function buildEngineMenu() {
+    const menu = $("engineMenu");
+    menu.innerHTML = "";
+    engines.forEach((engine) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.innerHTML =
+        '<span class="dot" style="background:' + QH.esc(engine.color || "#888") + '"></span>' +
+        "<span>" + QH.esc(engine.name) + "</span>" +
+        (currentEngine && engine.id === currentEngine.id ? '<span class="check">✓</span>' : "");
+      button.addEventListener("click", function () {
+        menu.classList.add("hidden");
+        setEngine(engine);
+        QH.post("set", { k: "searchEngineId", v: engine.id });
+      });
+      menu.appendChild(button);
+    });
+  }
+
+  /* ------------------------------------------------------------ quick links */
+
+  function tiles() {
+    const settings = state.settings || {};
+    const list = [];
+    const seen = new Set();
+
+    // 手动添加的网站优先，其次是按访问次数排的常访站点，最后是收藏夹栏。
+    ((settings.quickLinks && settings.quickLinks.length ? settings.quickLinks : state.quickLinks) || []).forEach((link) => {
+      const key = link.url;
+      if (!key || seen.has(key)) return;
+      seen.add(key);
+      list.push({ title: link.title || QH.hostOf(link.url), url: link.url, manual: true });
+    });
+
+    (state.topSites || []).forEach((site) => {
+      if (!site.url || seen.has(site.url)) return;
+      if (QH.hostOf(site.url) === "") return;
+      seen.add(site.url);
+      list.push({ title: site.title || site.host, url: site.url, manual: false });
+    });
+
+    (state.bookmarks || []).forEach((mark) => {
+      if (!mark.url || seen.has(mark.url)) return;
+      seen.add(mark.url);
+      list.push({ title: mark.title || QH.hostOf(mark.url), url: mark.url, manual: false });
+    });
+
+    return list.slice(0, Math.max(3, settings.quickLinksPerRow || 6) * 2);
+  }
+
+  function renderTiles() {
+    const wrap = $("links");
+    wrap.innerHTML = "";
+    const settings = state.settings || {};
+    const cols = settings.quickLinksPerRow || 6;
+    wrap.style.setProperty("--cols", cols);
+
+    if (!settings.showQuickLinks) {
+      wrap.classList.add("hidden");
+      return;
+    }
+    wrap.classList.remove("hidden");
+
+    const items = tiles();
+    items.forEach((item) => {
+      const tile = document.createElement("div");
+      tile.className = "tile";
+      tile.title = item.url;
+      tile.innerHTML =
+        '<div class="badge" style="background:' + QH.colorFor(item.title + item.url) + '">' +
+        QH.esc(QH.initial(item.title, item.url)) + "</div>" +
+        "<span>" + QH.esc(item.title) + "</span>";
+      tile.addEventListener("click", function () { QH.post("nav", { url: item.url }); });
+      tile.addEventListener("contextmenu", function (event) {
+        event.preventDefault();
+        if (!item.manual) return;
+        if (!confirm("从常用网站中移除「" + item.title + "」？")) return;
+        const rest = (settings.quickLinks || state.quickLinks || []).filter((q) => q.url !== item.url);
+        QH.post("set", { k: "quickLinks", v: rest });
+        state.settings.quickLinks = rest;
+        renderTiles();
+      });
+      wrap.appendChild(tile);
+    });
+
+    if (items.length < cols) {
+      const add = document.createElement("div");
+      add.className = "tile";
+      add.innerHTML =
+        '<div class="badge" style="background:var(--md-surface-container-highest);color:var(--md-on-surface-variant)">+</div>' +
+        "<span>" + QH.esc(QH.t("home.addQuick")) + "</span>";
+      add.addEventListener("click", function () {
+        const url = prompt("输入要固定的网址（例如 github.com）：");
+        if (!url) return;
+        const title = prompt("给它起个名字：", url) || url;
+        const list = (settings.quickLinks || state.quickLinks || []).slice();
+        list.push({ title: title, url: url, order: list.length });
+        QH.post("set", { k: "quickLinks", v: list });
+        state.settings.quickLinks = list;
+        renderTiles();
+      });
+      wrap.appendChild(add);
+    }
+  }
+
+  /* ------------------------------------------------------------------ boot */
+
+  function applyBackground() {
+    const choice = (state.settings && state.settings.newTabBackground) || "plain";
+    $("bg").className = "home-bg " + choice;
+  }
+
+  function renderAll() {
+    applyBackground();
+    greet();
+    tickClock();
+    renderTiles();
+    QH.applyI18n(document);
+  }
+
+  function submit() {
+    const query = $("q").value.trim();
+    if (!query) { $("q").focus(); return; }
+    QH.post("search", { q: query, engine: currentEngine ? currentEngine.id : null });
+  }
+
+  QH.ready("home").then(function (initialState) {
+    state = initialState || { settings: {}, engines: [], topSites: [], bookmarks: [] };
+    engines = state.engines || [];
+
+    const wantedId = (state.settings && state.settings.searchEngineId) || "bing";
+    setEngine(engines.find((e) => e.id === wantedId) || engines[0]);
+    buildEngineMenu();
+    renderAll();
+    $("q").focus();
+  });
+
+  QH.on("init", function (payload) {
+    state = payload;
+    engines = payload.engines || [];
+    buildEngineMenu();
+    renderAll();
+  });
+
+  QH.on("language", function () { renderAll(); });
+
+  $("searchForm").addEventListener("submit", function (event) {
+    event.preventDefault();
+    submit();
+  });
+
+  $("engineBtn").addEventListener("click", function (event) {
+    event.stopPropagation();
+    $("engineMenu").classList.toggle("hidden");
+  });
+
+  document.addEventListener("click", function () {
+    $("engineMenu").classList.add("hidden");
+  });
+
+  document.addEventListener("keydown", function (event) {
+    if (event.key === "/" && document.activeElement !== $("q")) {
+      event.preventDefault();
+      $("q").focus();
+    }
+  });
+
+  setInterval(tickClock, 20000);
+})();
+</script>
+</body>
+</html>

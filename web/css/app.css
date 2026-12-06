@@ -1,0 +1,959 @@
+/* 轻和浏览器 v5 · 内置页面样式
+ *
+ * Material Design 3, adapted for a desktop browser frame:
+ *   · colour roles mirror Shell/Theme.cs one-for-one, so a page and the native chrome
+ *     never disagree about what "surface" or "primary" means;
+ *   · every spacing / radius / size token is a multiple of 4px (the v5 design spec's
+ *     global grid), and nothing uses an ad-hoc pixel value;
+ *   · elevation is MD3 and deliberately sparse: cards are flat surface-container, only
+ *     menus / dialogs / snackbars lift.
+ */
+
+/* ------------------------------------------------------------------ tokens */
+
+:root {
+  /* ---- MD3 colour roles (light) — keep in sync with Shell/Theme.cs ---- */
+  --md-primary: #0b57d0;
+  --md-on-primary: #ffffff;
+  --md-primary-container: #d3e3fd;
+  --md-on-primary-container: #041e49;
+
+  --md-secondary: #535f70;
+  --md-on-secondary: #ffffff;
+  --md-secondary-container: #d7e3f7;
+  --md-on-secondary-container: #101c2b;
+
+  --md-tertiary: #6b5778;
+  --md-on-tertiary: #ffffff;
+  --md-tertiary-container: #f2daff;
+  --md-on-tertiary-container: #251431;
+
+  --md-error: #ba1a1a;
+  --md-on-error: #ffffff;
+  --md-error-container: #ffdad6;
+  --md-on-error-container: #410002;
+
+  --md-surface: #fdfbff;
+  --md-on-surface: #1a1b1f;
+  --md-surface-variant: #e1e2ec;
+  --md-on-surface-variant: #44474f;
+
+  --md-surface-container-lowest: #ffffff;
+  --md-surface-container-low: #f5f6fb;
+  --md-surface-container: #eff1f8;
+  --md-surface-container-high: #e9ebf2;
+  --md-surface-container-highest: #e3e5ec;
+
+  --md-outline: #74777f;
+  --md-outline-variant: #c4c6d0;
+  --md-inverse-surface: #2f3036;
+  --md-inverse-on-surface: #f1f0f4;
+
+  /* ---- state layer opacities (MD3) ---- */
+  --state-hover: 0.08;
+  --state-focus: 0.12;
+  --state-pressed: 0.16;
+
+  /* ---- 4px grid ---- */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+  --sp-10: 40px;
+  --sp-12: 48px;
+  --sp-16: 64px;
+
+  /* ---- MD3 shape scale ---- */
+  --r-xs: 4px;
+  --r-s: 8px;
+  --r-m: 12px;
+  --r-l: 16px;
+  --r-xl: 28px;
+  --r-full: 999px;
+
+  /* ---- MD3 elevation (used sparingly) ---- */
+  --e1: 0 1px 2px rgba(0, 0, 0, .10), 0 1px 3px 1px rgba(0, 0, 0, .06);
+  --e2: 0 1px 2px rgba(0, 0, 0, .12), 0 2px 6px 2px rgba(0, 0, 0, .08);
+  --e3: 0 4px 8px 3px rgba(0, 0, 0, .08), 0 1px 3px rgba(0, 0, 0, .12);
+
+  /* ---- type scale ----
+   * v5.1: 微软雅黑 is the default face for the built-in pages. Segoe UI read as too thin,
+   * and YaHei covers Latin + CJK in one family so the page no longer mixes two faces. */
+  --font: "Microsoft YaHei UI", "Microsoft YaHei", "Segoe UI", "PingFang SC", system-ui, sans-serif;
+  --fw-body: 400;
+  --fs-label: 12px;
+  --fs-body: 14px;
+  --fs-title: 16px;
+  --fs-headline: 22px;
+  --fs-display: 32px;
+  --lh-body: 20px;
+  --lh-title: 24px;
+
+  /* ---- layout ---- */
+  --page-max: 1040px;
+  --nav-width: 216px;
+  --row-height: 56px;
+  --control-height: 40px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --md-primary: #a8c7fa;
+    --md-on-primary: #062e6f;
+    --md-primary-container: #0842a0;
+    --md-on-primary-container: #d3e3fd;
+
+    --md-secondary: #bbc7db;
+    --md-on-secondary: #253140;
+    --md-secondary-container: #3b4858;
+    --md-on-secondary-container: #d7e3f7;
+
+    --md-tertiary: #d7bee4;
+    --md-on-tertiary: #3b2948;
+    --md-tertiary-container: #523f5f;
+    --md-on-tertiary-container: #f2daff;
+
+    --md-error: #ffb4ab;
+    --md-on-error: #690005;
+    --md-error-container: #93000a;
+    --md-on-error-container: #ffdad6;
+
+    --md-surface: #1a1b1f;
+    --md-on-surface: #e3e2e6;
+    --md-surface-variant: #44474f;
+    --md-on-surface-variant: #c4c6d0;
+
+    --md-surface-container-lowest: #0f1114;
+    --md-surface-container-low: #1a1b1f;
+    --md-surface-container: #1e2024;
+    --md-surface-container-high: #282a2f;
+    --md-surface-container-highest: #33353a;
+
+    --md-outline: #8e9099;
+    --md-outline-variant: #44474f;
+    --md-inverse-surface: #e3e2e6;
+    --md-inverse-on-surface: #2f3036;
+
+    --e1: 0 1px 2px rgba(0, 0, 0, .40), 0 1px 3px 1px rgba(0, 0, 0, .28);
+    --e2: 0 1px 2px rgba(0, 0, 0, .45), 0 2px 6px 2px rgba(0, 0, 0, .30);
+    --e3: 0 4px 8px 3px rgba(0, 0, 0, .30), 0 1px 3px rgba(0, 0, 0, .45);
+  }
+}
+
+/* -------------------------------------------------------------------- base */
+
+* { box-sizing: border-box; }
+
+html {
+  /* v5: always reserve the scrollbar gutter. Without this, switching between a settings
+     section that overflows and one that does not re-lays the whole page out and the
+     right pane visibly jumps — the "设置页切换会弹一下" bug from the v5 guide. */
+  overflow-y: scroll;
+  background: var(--md-surface);
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  background: var(--md-surface);
+  color: var(--md-on-surface);
+  font-family: var(--font);
+  font-size: var(--fs-body);
+  font-weight: var(--fw-body);
+  line-height: var(--lh-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: var(--md-primary); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+h1, h2, h3 { margin: 0; font-weight: 600; }
+p { margin: 0; }
+
+.muted { color: var(--md-on-surface-variant); }
+.small { font-size: var(--fs-label); }
+.row { display: flex; align-items: center; gap: var(--sp-2); }
+.spacer { flex: 1; }
+.hidden { display: none !important; }
+.mono { font-family: ui-monospace, Consolas, monospace; }
+
+/* ------------------------------------------------------------------ layout */
+
+.page {
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: var(--sp-8) var(--sp-6) var(--sp-16);
+}
+
+.page-head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-height: var(--sp-12);
+  margin-bottom: var(--sp-6);
+}
+
+.page-head h1 {
+  font-size: var(--fs-headline);
+  line-height: var(--lh-title);
+  letter-spacing: .1px;
+}
+
+.page-head .meta {
+  color: var(--md-on-surface-variant);
+  font-size: var(--fs-label);
+}
+
+/* ------------------------------------------------------------------- cards */
+
+.card {
+  background: var(--md-surface-container-low);
+  border-radius: var(--r-l);
+  /* MD3 filled card: no border, no shadow — the surface step is the separation. */
+  overflow: hidden;
+}
+
+.card + .card { margin-top: var(--sp-4); }
+
+.section-head {
+  padding: var(--sp-4) var(--sp-5) var(--sp-2);
+  font-size: var(--fs-title);
+  line-height: var(--lh-title);
+  font-weight: 600;
+  color: var(--md-on-surface);
+}
+
+.section-head .sub {
+  display: block;
+  margin-top: var(--sp-1);
+  font-size: var(--fs-label);
+  font-weight: 400;
+  color: var(--md-on-surface-variant);
+}
+
+.rows { padding: var(--sp-1) 0 var(--sp-2); }
+
+/* --------------------------------------------------------------- list rows */
+
+.list { display: flex; flex-direction: column; }
+
+.list-item {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  min-height: var(--row-height);
+  padding: var(--sp-2) var(--sp-5);
+  border-radius: 0;
+  transition: background .12s ease;
+}
+
+.list-item:hover { background: var(--md-surface-container); }
+
+/* v5: the selected row uses the MD3 secondary container. v4 used a saturated accent
+   band that read as purple in the history list — exactly what the guide asks to change. */
+.list-item.selected {
+  background: var(--md-secondary-container);
+  color: var(--md-on-secondary-container);
+}
+
+.list-item .avatar {
+  width: 32px;
+  height: 32px;
+  flex: 0 0 auto;
+  border-radius: var(--r-full);
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-size: var(--fs-label);
+  font-weight: 600;
+}
+
+.list-item .info { flex: 1; min-width: 0; }
+
+.list-item .info b {
+  display: block;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.list-item .info span {
+  display: block;
+  font-size: var(--fs-label);
+  color: var(--md-on-surface-variant);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.list-item.selected .info span { color: var(--md-on-secondary-container); }
+
+.list-item .actions {
+  display: flex;
+  gap: var(--sp-2);
+  opacity: 0;
+  transition: opacity .12s ease;
+}
+
+.list-item:hover .actions,
+.list-item:focus-within .actions { opacity: 1; }
+
+.empty {
+  padding: var(--sp-16) var(--sp-5);
+  text-align: center;
+  color: var(--md-on-surface-variant);
+}
+
+.empty b {
+  display: block;
+  margin-bottom: var(--sp-2);
+  color: var(--md-on-surface);
+  font-size: var(--fs-title);
+  font-weight: 500;
+}
+
+/* ---------------------------------------------------------------- controls */
+
+button, input, select, textarea { font-family: inherit; font-size: inherit; color: inherit; }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  height: var(--control-height);
+  padding: 0 var(--sp-6);
+  border: none;
+  border-radius: var(--r-full);
+  background: transparent;
+  color: var(--md-primary);
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background .12s ease, box-shadow .12s ease;
+}
+
+.btn:hover { background: color-mix(in srgb, var(--md-primary) 8%, transparent); }
+.btn:active { background: color-mix(in srgb, var(--md-primary) 16%, transparent); }
+.btn:focus-visible { outline: 2px solid var(--md-primary); outline-offset: 2px; }
+
+.btn.filled { background: var(--md-primary); color: var(--md-on-primary); }
+.btn.filled:hover { background: color-mix(in srgb, var(--md-primary) 92%, #fff); }
+
+.btn.tonal {
+  background: var(--md-secondary-container);
+  color: var(--md-on-secondary-container);
+}
+.btn.tonal:hover { background: color-mix(in srgb, var(--md-secondary-container) 92%, #000); }
+
+.btn.outlined { box-shadow: inset 0 0 0 1px var(--md-outline); }
+.btn.outlined:hover { background: color-mix(in srgb, var(--md-on-surface) 8%, transparent); }
+
+.btn.danger { color: var(--md-error); }
+.btn.danger:hover { background: color-mix(in srgb, var(--md-error) 8%, transparent); }
+
+.btn.small { height: 32px; padding: 0 var(--sp-4); font-size: var(--fs-label); }
+
+/* MD3 switch: 52x32 track, 24px handle, full radius. */
+.switch {
+  position: relative;
+  width: 52px;
+  height: 32px;
+  flex: 0 0 auto;
+  padding: 0;
+  border: none;
+  border-radius: var(--r-full);
+  background: var(--md-surface-container-highest);
+  box-shadow: inset 0 0 0 2px var(--md-outline);
+  cursor: pointer;
+  transition: background .15s ease, box-shadow .15s ease;
+}
+
+.switch::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 4px;
+  width: 16px;
+  height: 16px;
+  margin-top: -8px;
+  border-radius: 50%;
+  background: var(--md-outline);
+  transition: transform .15s ease, width .15s ease, height .15s ease, margin .15s ease, background .15s ease;
+}
+
+.switch[aria-checked="true"] {
+  background: var(--md-primary);
+  box-shadow: inset 0 0 0 2px var(--md-primary);
+}
+
+.switch[aria-checked="true"]::after {
+  width: 24px;
+  height: 24px;
+  margin-top: -12px;
+  transform: translateX(20px);
+  background: var(--md-on-primary);
+}
+
+.switch:focus-visible { outline: 2px solid var(--md-primary); outline-offset: 2px; }
+
+/* MD3 filled text field */
+.field, select.field {
+  height: var(--control-height);
+  min-width: 0;
+  padding: 0 var(--sp-4);
+  border: none;
+  border-radius: var(--r-s);
+  background: var(--md-surface-container-high);
+  color: var(--md-on-surface);
+  outline: none;
+  transition: box-shadow .12s ease;
+}
+
+.field:focus, select.field:focus, textarea.field:focus {
+  box-shadow: inset 0 0 0 2px var(--md-primary);
+}
+
+textarea.field { height: auto; padding: var(--sp-3) var(--sp-4); resize: vertical; }
+
+select.field { min-width: 200px; cursor: pointer; }
+
+input[type="range"] {
+  width: 200px;
+  accent-color: var(--md-primary);
+}
+
+/* ------------------------------------------------------------------- chips */
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  height: 24px;
+  padding: 0 var(--sp-2);
+  border-radius: var(--r-s);
+  background: var(--md-secondary-container);
+  color: var(--md-on-secondary-container);
+  font-size: var(--fs-label);
+  white-space: nowrap;
+}
+
+.chip.warn {
+  background: var(--md-tertiary-container);
+  color: var(--md-on-tertiary-container);
+}
+
+/* ---------------------------------------------------------------- settings */
+
+.settings-wrap {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-6);
+}
+
+.settings-nav {
+  width: var(--nav-width);
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+
+.settings-nav button {
+  display: flex;
+  align-items: center;
+  height: var(--sp-12);
+  padding: 0 var(--sp-5);
+  border: none;
+  border-radius: var(--r-full);
+  background: transparent;
+  color: var(--md-on-surface-variant);
+  text-align: left;
+  cursor: pointer;
+  transition: background .12s ease, color .12s ease;
+}
+
+.settings-nav button:hover { background: var(--md-surface-container); }
+
+.settings-nav button.active {
+  background: var(--md-secondary-container);
+  color: var(--md-on-secondary-container);
+  font-weight: 600;
+}
+
+.settings-body {
+  flex: 1;
+  min-width: 0;
+  /* v5: reserve a stable height so switching between a tall and a short section does
+     not re-lay the page out (combined with html { overflow-y: scroll }). */
+  min-height: 640px;
+}
+
+.settings-body > section { display: none; }
+.settings-body > section.active { display: block; }
+
+/* Settings search: MD3 search bar. Full-radius filled container on the same
+   surface-container-high step as .field, no border, primary ring on focus. */
+.settings-search {
+  position: relative;
+  flex: 0 1 420px;
+  min-width: 200px;
+  margin-left: var(--sp-8);
+}
+
+.settings-search input {
+  width: 100%;
+  height: var(--sp-12);
+  padding: 0 var(--sp-12);
+  border: none;
+  border-radius: var(--r-full);
+  background: var(--md-surface-container-high);
+  color: var(--md-on-surface);
+  outline: none;
+  transition: box-shadow .12s ease, background .12s ease;
+}
+
+.settings-search input::-webkit-search-cancel-button { display: none; }
+.settings-search input::placeholder { color: var(--md-on-surface-variant); }
+
+.settings-search input:hover { background: var(--md-surface-container-highest); }
+
+.settings-search input:focus {
+  background: var(--md-surface-container-high);
+  box-shadow: inset 0 0 0 2px var(--md-primary);
+}
+
+.settings-search .s-icon {
+  position: absolute;
+  left: var(--sp-4);
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--md-on-surface-variant);
+  pointer-events: none;
+}
+
+.settings-search .s-clear {
+  position: absolute;
+  right: var(--sp-3);
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: var(--r-full);
+  background: transparent;
+  color: var(--md-on-surface-variant);
+  cursor: pointer;
+}
+
+.settings-search .s-clear:hover { background: var(--md-surface-container-highest); }
+
+/* While searching, every section with a hit is shown and non-matching rows are hidden. */
+.settings-body.searching > section:not(.search-hit) { display: none; }
+.settings-body.searching > section.search-hit { display: block; }
+.settings-body.searching .about-hero { display: none; }
+.setting.search-miss { display: none; }
+
+.setting {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  min-height: var(--sp-16);
+  padding: var(--sp-3) var(--sp-5);
+}
+
+.setting + .setting { border-top: 1px solid var(--md-outline-variant); }
+
+.setting .label { flex: 1; min-width: 0; }
+
+.setting .label b {
+  display: block;
+  font-weight: 500;
+  color: var(--md-on-surface);
+}
+
+.setting .label span {
+  display: block;
+  margin-top: var(--sp-1);
+  font-size: var(--fs-label);
+  line-height: 18px;
+  color: var(--md-on-surface-variant);
+}
+
+.setting .label .chip { margin-top: var(--sp-2); }
+
+.setting .control {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.setting .range-value {
+  min-width: 72px;
+  text-align: right;
+  color: var(--md-on-surface-variant);
+  font-variant-numeric: tabular-nums;
+}
+
+.setting.stack { display: block; }
+.setting.stack .control { margin-top: var(--sp-3); }
+
+/* ---- MD3 colour swatches (标签栏颜色) ---- */
+
+.color-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+  align-items: center;
+}
+
+.color-swatch {
+  position: relative;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: none;
+  border-radius: var(--r-full);
+  background: var(--swatch, var(--md-surface-container));
+  box-shadow: inset 0 0 0 1px var(--md-outline-variant);
+  cursor: pointer;
+  transition: transform .12s ease, box-shadow .12s ease;
+}
+
+.color-swatch:hover { transform: scale(1.06); }
+
+.color-swatch[aria-checked="true"] {
+  box-shadow: 0 0 0 2px var(--md-surface-container-low), 0 0 0 4px var(--md-primary);
+}
+
+/* v5: the tick is a centred glyph, not an absolutely positioned overlay covering the
+   whole button. v4 used `position:absolute; inset:0`, so `event.target` was always the
+   span and the swatch click handler never fired — that is why "外观 → 状态栏颜色"
+   appeared to do nothing. */
+.color-swatch .check {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  color: var(--swatch-ink, #ffffff);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.color-swatch[aria-checked="true"] .check { opacity: 1; }
+
+.settings-foot {
+  margin-top: var(--sp-4);
+  padding: 0 var(--sp-2);
+  font-size: var(--fs-label);
+  color: var(--md-on-surface-variant);
+}
+
+/* ------------------------------------------------------------------- home */
+
+body.home { overflow: hidden; }
+
+.home-bg {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 var(--sp-5);
+  background: var(--md-surface);
+}
+
+.home-bg.aurora {
+  background:
+    radial-gradient(900px 420px at 18% -8%, rgba(11, 87, 208, .14), transparent 60%),
+    radial-gradient(760px 380px at 88% 4%, rgba(107, 87, 120, .12), transparent 62%),
+    var(--md-surface);
+}
+
+.home-bg.sunrise {
+  background:
+    radial-gradient(820px 420px at 12% 0%, rgba(190, 120, 60, .16), transparent 60%),
+    radial-gradient(700px 380px at 90% 6%, rgba(160, 90, 110, .12), transparent 62%),
+    var(--md-surface);
+}
+
+.home-bg.gray { background: var(--md-surface-container); }
+.home-bg.dark { background: var(--md-inverse-surface); }
+.home-bg.plain { background: var(--md-surface); }
+
+.home-inner {
+  width: 100%;
+  max-width: 720px;
+  padding-top: clamp(96px, 20vh, 220px);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-8);
+}
+
+.home-hello { text-align: center; }
+.home-hello .clock { font-size: var(--fs-label); color: var(--md-on-surface-variant); }
+.home-hello h1 {
+  margin: var(--sp-2) 0 0;
+  font-size: var(--fs-display);
+  line-height: 40px;
+  font-weight: 600;
+}
+
+/* MD3 filled search pill, 56px tall, full radius. */
+.searchbar {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+  height: 56px;
+  padding: 0 var(--sp-2) 0 var(--sp-3);
+  border-radius: var(--r-full);
+  background: var(--md-surface-container-high);
+  transition: box-shadow .15s ease;
+}
+
+.searchbar:focus-within { box-shadow: inset 0 0 0 2px var(--md-primary); }
+
+.engine-wrap { position: relative; display: flex; }
+
+.engine-btn {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  height: 40px;
+  padding: 0 var(--sp-3);
+  border: none;
+  border-radius: var(--r-full);
+  background: transparent;
+  color: var(--md-on-surface-variant);
+  font-size: var(--fs-label);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.engine-btn:hover { background: var(--md-surface-container-highest); }
+.engine-btn .dot { width: 8px; height: 8px; border-radius: 50%; }
+.engine-btn .caret {
+  border: solid currentColor;
+  border-width: 0 1.4px 1.4px 0;
+  padding: var(--sp-1);
+  transform: rotate(45deg);
+  margin-top: calc(var(--sp-1) * -1);
+}
+
+.engine-menu {
+  position: absolute;
+  top: calc(100% + var(--sp-2));
+  left: 0;
+  min-width: 200px;
+  padding: var(--sp-2);
+  border-radius: var(--r-m);
+  background: var(--md-surface-container-lowest);
+  box-shadow: var(--e2);
+  z-index: 40;
+}
+
+.engine-menu button {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  width: 100%;
+  height: var(--sp-10);
+  padding: 0 var(--sp-3);
+  border: none;
+  border-radius: var(--r-s);
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.engine-menu button:hover { background: var(--md-surface-container); }
+.engine-menu button .dot { width: 8px; height: 8px; border-radius: 50%; }
+.engine-menu button .check { margin-left: auto; color: var(--md-primary); }
+
+.searchbar input {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  border: none;
+  background: transparent;
+  padding: 0 var(--sp-2);
+  font-size: var(--fs-title);
+  outline: none;
+}
+
+.searchbar .go {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border: none;
+  border-radius: var(--r-full);
+  background: var(--md-primary);
+  color: var(--md-on-primary);
+  cursor: pointer;
+}
+
+.searchbar .go svg { width: 20px; height: 20px; }
+
+.home-links {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 6), minmax(0, 1fr));
+  gap: var(--sp-2);
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-3) var(--sp-1);
+  border-radius: var(--r-m);
+  background: transparent;
+  cursor: pointer;
+  text-align: center;
+  color: var(--md-on-surface);
+  transition: background .12s ease;
+}
+
+.tile:hover { background: var(--md-surface-container); }
+
+.tile .badge {
+  width: 48px;
+  height: 48px;
+  border-radius: var(--r-l);
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-weight: 600;
+  font-size: var(--fs-title);
+}
+
+.tile span {
+  font-size: var(--fs-label);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ------------------------------------------------------------------ about */
+
+.about-hero {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-5);
+  padding: var(--sp-6);
+}
+
+/* v5.2: the product icon replaces the old "轻" glyph. It is the same PNG the shell
+   embeds for the window / taskbar icon, so the page and the frame always agree. */
+.about-hero .logo {
+  width: 72px;
+  height: 72px;
+  border-radius: var(--r-l);
+  background: var(--md-surface-container-lowest) url("../app-icon.png") center / 64px 64px no-repeat;
+  flex: 0 0 auto;
+  overflow: hidden;
+  text-indent: -9999px;   /* keep the fallback glyph for no-image environments, hide it */
+}
+
+.about-hero h2 { font-size: var(--fs-headline); line-height: var(--lh-title); }
+.about-hero p { margin-top: var(--sp-1); color: var(--md-on-surface-variant); }
+
+.kv { display: grid; grid-template-columns: 160px 1fr; gap: var(--sp-3) var(--sp-5); padding: var(--sp-5); }
+.kv dt { color: var(--md-on-surface-variant); }
+.kv dd { margin: 0; font-weight: 500; }
+
+/* ------------------------------------------------------------------ error */
+
+.error-wrap {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: var(--sp-10) var(--sp-5);
+}
+
+.error-card { max-width: 560px; text-align: center; }
+.error-card .glyph {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto var(--sp-4);
+  border-radius: var(--r-full);
+  background: var(--md-error-container);
+  color: var(--md-on-error-container);
+  display: grid;
+  place-items: center;
+  font-size: 28px;
+}
+.error-card h1 { font-size: var(--fs-headline); margin-bottom: var(--sp-2); }
+.error-card p { color: var(--md-on-surface-variant); line-height: 24px; }
+.error-card .url {
+  margin: var(--sp-4) 0 var(--sp-5);
+  word-break: break-all;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: var(--fs-label);
+  color: var(--md-on-surface-variant);
+}
+
+/* ------------------------------------------------------------------ toast */
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: var(--sp-6);
+  transform: translateX(-50%) translateY(12px);
+  min-height: var(--sp-12);
+  display: flex;
+  align-items: center;
+  padding: 0 var(--sp-4);
+  border-radius: var(--r-s);
+  background: var(--md-inverse-surface);
+  color: var(--md-inverse-on-surface);
+  font-size: var(--fs-label);
+  box-shadow: var(--e2);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .18s ease, transform .18s ease;
+  z-index: 90;
+}
+
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* -------------------------------------------------------------- scrollbar */
+
+::-webkit-scrollbar { width: 12px; height: 12px; }
+::-webkit-scrollbar-thumb {
+  background: var(--md-outline-variant);
+  border-radius: var(--r-full);
+  border: 3px solid transparent;
+  background-clip: content-box;
+}
+::-webkit-scrollbar-thumb:hover { background: var(--md-outline); background-clip: content-box; }
+::-webkit-scrollbar-track { background: transparent; }
+
+/* ------------------------------------------------------------- responsive */
+
+@media (max-width: 820px) {
+  .settings-wrap { flex-direction: column; }
+  .settings-nav {
+    width: 100%;
+    flex-direction: row;
+    overflow-x: auto;
+    padding-bottom: var(--sp-2);
+  }
+  .settings-nav button { flex: 0 0 auto; }
+  .settings-body { min-height: 0; width: 100%; }
+  .home-links { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .kv { grid-template-columns: 1fr; }
+}

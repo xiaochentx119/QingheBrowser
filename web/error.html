@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>无法访问此页面</title>
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div class="error-wrap">
+  <div class="error-card">
+    <div class="glyph">!</div>
+    <h1 id="title">无法访问此页面</h1>
+    <p id="status">页面无法访问，请稍后重试。</p>
+    <div class="url" id="url"></div>
+    <div class="row" style="justify-content:center">
+      <button class="btn filled" id="retry">重新加载</button>
+      <button class="btn tonal" id="home">回到主页</button>
+    </div>
+    <p class="small muted" id="code" style="margin-top:20px"></p>
+  </div>
+</div>
+
+<script src="js/bridge.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  const $ = (id) => document.getElementById(id);
+  const params = new URLSearchParams(location.search);
+  const target = params.get("url") || "";
+  const code = params.get("code") || "";
+  const status = params.get("status") || "";
+
+  if (code === "CRASH") $("title").textContent = "页面已崩溃";
+  $("status").textContent = status || "页面无法访问，请稍后重试。";
+  $("url").textContent = target;
+  $("code").textContent = code ? "错误代码：" + code : "";
+
+  $("retry").addEventListener("click", function () {
+    if (target) QH.post("nav", { url: target });
+  });
+
+  $("home").addEventListener("click", function () {
+    QH.post("nav", { url: "qinghe://home" });
+  });
+})();
+</script>
+</body>
+</html>

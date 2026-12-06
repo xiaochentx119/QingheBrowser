@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>轻和设置</title>
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div class="page">
+  <div class="page-head">
+    <h1 data-i18n="page.settings">设置</h1>
+    <div class="settings-search">
+      <svg class="s-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+      <input type="search" id="settingsSearch" autocomplete="off" spellcheck="false"
+             data-i18n-placeholder="settings.search" placeholder="搜索设置" aria-label="搜索设置">
+      <button type="button" class="s-clear hidden" id="settingsSearchClear" aria-label="清除">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+      </button>
+    </div>
+    <span class="spacer"></span>
+    <span class="chip warn hidden" id="restartChip" data-i18n="common.restart">需要重启浏览器生效</span>
+  </div>
+
+  <div class="settings-wrap">
+    <nav class="settings-nav" id="nav">
+      <button data-target="general" class="active" data-i18n="nav.general">常规</button>
+      <button data-target="appearance" data-i18n="nav.appearance">外观</button>
+      <button data-target="search" data-i18n="nav.search">搜索</button>
+      <button data-target="newtab" data-i18n="nav.newtab">新标签页</button>
+      <button data-target="memory" data-i18n="nav.memory">省内存</button>
+      <button data-target="privacy" data-i18n="nav.privacy">隐私与数据</button>
+      <button data-target="advanced" data-i18n="nav.advanced">高级</button>
+      <button data-target="about" data-i18n="nav.about">关于</button>
+    </nav>
+
+    <div class="settings-body">
+
+      <div class="empty hidden" id="searchEmpty"><b data-i18n="settings.noMatch">没有找到匹配的设置</b><span data-i18n="history.noMatchHint">换个关键词试试</span></div>
+
+      <!-- 常规 -->
+      <section class="card active" id="general">
+        <div class="section-head">启动</div>
+        <div class="rows">
+          <div class="setting">
+            <div class="label"><b>启动时</b><span>决定每次打开轻和浏览器时先看到什么</span></div>
+            <div class="control">
+              <select class="field" data-key="startupMode">
+                <option value="home">打开主页</option>
+                <option value="restore">继续上次的标签页</option>
+                <option value="blank">空白页</option>
+              </select>
+            </div>
+          </div>
+          <div class="setting">
+            <div class="label"><b>主页</b><span>点击工具栏「主页」按钮时打开</span></div>
+            <div class="control">
+              <input class="field" type="text" data-key="homePage" placeholder="qinghe://home" style="min-width:240px">
+              <button class="btn tonal small" data-action="setHomeCurrent">使用当前页</button>
+            </div>
+          </div>
+          <div class="setting">
+            <div class="label"><b>恢复上次的标签页</b><span>下次启动时把没关完的页面带回来</span></div>
+            <div class="control"><button class="switch" role="switch" data-key="restoreSession"></button></div>
+          </div>
+          <div class="setting">
+            <div class="label"><b>关闭多个标签页时确认</b><span>防止手滑一次性关掉全部页面</span></div>
+            <div class="control"><button class="switch" role="switch" data-key="confirmOnCloseMultipleTabs"></button></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 外观 -->
+      <section class="card" id="appearance">
+        <div class="section-head">外观</div>
+        <div class="rows">
+          <div class="setting stack">
+            <div class="label">
+              <b>标签栏颜色</b>
+              <span>只改变顶部标签栏这一条色带，工具栏与网页保持素色。全部取自 Material Design 3 的容器色，文字对比度自动匹配。</span>
+            </div>
+            <div class="control">
+              <div class="color-swatches" id="tabStripSwatches" role="radiogroup" aria-label="标签栏颜色"></div>
+            </div>
+          </div>
+          <div class="setting">
+            <div class="label"><b>网页配色</b><span>跟随系统，或强制让网页使用深色</span></div>
+            <div class="control">
+              <select class="field" data-key="colorScheme">
+                <option value="auto">跟随系统</option>
+                <option value="light">始终浅色</option>
+                <option value="dark">始终深色</option>
+              </select>
+            </div>
+          </div>
+          <div class="setting">
+            <div class="label"><b>在主页显示收藏夹栏</b><span>收藏夹栏只在主页出现，其它页面自动隐藏</span></div>
+            <div class="control"><button class="switch" role="switch" data-key="showBookmarkBar"></button></div>
+          </div>
+          <div class="setting">
+            <div class="label"><b>窗口置顶</b><span>轻和浏览器始终显示在其它窗口之上</span></div>
+            <div class="control"><button class="switch" role="switch" data-key="alwaysOnTop"></button></div>
+          </div>
+          <div class="setting">
+            <div class="label"><b>默认缩放</b><span>新打开的页面使用这个比例；已经打开的页面保持各自的缩放</span></div>
+            <div class="control">
+              <select class="field" data-key="defaultZoomPercent">
+                <option value="75">75%</option>
+                <option value="80">80%</option>
+                <option value="90">90%</option>
+                <option value="100">100%</option>
+                <option value="110">110%</option>
+                <option value="125">125%</option>
+                <option value="150">150%</option>
+                <option value="200">200%</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 搜索 -->
+      <section class="card" id="search">
+        <div class="section-head">搜索</div>
+        <div class="rows">
+          <div class="setting">
+            <div class="label"><b>默认搜索引擎</b><span>地址栏、主页搜索框都使用它</span></div>
+            <div class="control"><select class="field" data-key="searchEngineId" id="engineSelect"></select></div>
+          </div>
+          <div class="setting">
+            <div class="label"><b>搜索时打开新标签页</b><span>当前页面保持不动</span></div>
+            <div class="control"><button class="switch" role="switch" data-key="openSearchInNewTab"></button></div>
+          </div>
+          <div class="setting">
+            <div class="label"><b>显示搜索建议</b><span>在地址栏输入时弹出历史、收藏与搜索建议</span></div>
+            <div class="control"><button class="switch" role="switch" data-key="showSearchSuggestions"></button></div>
+          </div>
+          <div class="setting stack">
+            <div class="label"><b>自定义搜索引擎</b><span>网址中用 {q} 代表关键词，例如 https://example.com/search?q={q}</span></div>
+            <div class="control" style="display:block">
+              <div id="customEngines" class="list"></div>
+              <div class="row" style="margin-top:12px;flex-wrap:wrap">
+                <input class="field" type="text" id="ceName" placeholder="名称，例如 维基百科" style="flex:1;min-width:160px">
+                <input class="field" type="text" id="ceUrl" placeholder="https://zh.wikipedia.org/w/index.php?search={q}" style="flex:2;min-width:240px">
+                <button class="btn tonal" data-action="addEngine">添加</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 新标签页 -->
+      <section class="card" id="newtab">
+        <div class="section-head">新标签页</div>
+        <div class="rows">
+          <div class="setting">
+            <div class="label"><b>问候语称呼</b><span>显示在主页标题，例如「早上好，小陈」</span></div>
+            <div class="control"><input class="field" type="text" data-key="greetingName" placeholder="留空则不显示称呼"></div>
+          </div>
+          <div class="setting">
+            <div class="label"><b>主页背景</b><span>素色 / 极光 / 晨曦 / 素灰 / 深色</span></div>
+            <div class="control">
+              <select class="field" data-key="newTabBackground">
+                <option value="plain">素色</option>
+                <option value="aurora">极光</option>
+                <option value="sunrise">晨曦</option>
+                <option value="gray">素灰</option>
+                <option value="dark">深色</option>
+              </select>
+            </div>
+          </div>
+          <div class="setting">
+            <div class="label"><b>显示常用网站</b><span>按访问次数自动排列；右键可移除手动添加的网站</span></div>
+            <div class="control"><button class="switch" role="switch" data-key="showQuickLinks"></button></div>
+          </div>
+          <div class="setting">
+            <div class="label"><b>每行常用网站数量</b><span>3 到 10 个</span></div>
+            <div class="control">
+              <input type="range" data-key="quickLinksPerRow" min="3" max="10" step="1">
+              <span class="range-value" data-for="quickLinksPerRow"></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 省内存 -->
+      <section class="card" id="memory">
+        <div class="section-head">省内存</div>
+        <div class="rows">
+          <div class="setting">
+            <div class="label"><b>当前内存占用</b><span id="memText">读取中…</span></div>
+            <div class="control">
+              <button class="btn tonal" data-action="trimMemory">立即释放</button>
+              <button class="btn tonal" data-action="hibernateOthers">休眠其他标签页</button>
+            </div>
+          </div>
+          <div class="setting">
+            <div class="label"><b>省内存模式</b><span>后台标签自动挂起或休眠，切回来时恢复原位；正在播放声音或正在下载的标签页不会被处理</span></div>
+            <div class="control"><button class="switch" role="switch" data-key="memorySaver"></button></div>
+          </div>
+          <div class="setting">
+            <div class="label"><b>后台多少秒后挂起</b><span>挂起后几乎不占内存，但保留页面状态</span></div>
+            <div class="control">
+              <input type="range" data-key="suspendDelaySeconds" min="3" max="120" step="1">
+              <span class="range-value" data-for="suspendDelaySeconds"></span>
+            </div>
+          </div>
+          <div class="setting">
+            <div class="label"><b>多少分钟后休眠</b><span>彻底释放页面进程，下次点击再重新加载</span></div>
+            <div class="control">
+              <input type="range" data-key="discardDelayMinutes" min="0" max="120" step="1">
+              <span class="range-value" data-for="discardDelayMinutes"></span>
+            </div>
+          </div>
+          <div class="setting">
+            <div class="label"><b>最小化时挂起全部标签</b><span>窗口在后台时把整个浏览器压到最低</span></div>
+            <div class="control"><button class="switch" role="switch" data-key="suspendWhenMinimized"></button></div>
+          </div>
+          <div class="setting">
+            <div class="label"><b>内核省内存级别</b><span>省内存：精简内核缓存与页面缓存（推荐）。极致：额外关闭 GPU 加速，最省但滚动略钝。</span><span class="chip warn">重启生效</span></div>
+            <div class="control">
+              <select class="field" data-key="memoryMode">
+                <option value="balanced">均衡</option>
+                <option value="frugal">省内存</option>
+                <option value="extreme">极致省内存</option>
+              </select>
+            </div>
+          </div>
+          <div class="setting">
+            <div class="label"><b>限制渲染进程数量</b><span>多个网站共用一个进程，内存更低（隔离性略降）</span><span class="chip warn">重启生效</span></div>
+            <div class="control"><button class="switch" role="switch" data-key="limitRendererProcesses"></button></div>
+          </div>
+          <div class="setting">
+            <div class="label"><b>磁盘缓存上限</b><span>0 表示不限制</span></div>
+            <div class="control">
+              <input type="range" data-key="cacheSizeMb" min="0" max="2048" step="64">
+              <span class="range-value" data-for="cacheSizeMb"></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 隐私与数据 -->
+      <section class="card" id="privacy">
+        <div class="section-head">隐私与数据</div>
+        <div class="rows">
+          <div class="setting">
+            <div class="label"><b>记录浏览历史</b><span id="historyCountText">关闭后不再写入新的历史</span></div>
+            <div class="control"><button class="switch" role="switch" data-key="saveHistory"></button></div>
+          </div>
+          <div class="setting">
+            <div class="label"><b>历史保留天数</b><span>超期记录会在启动时自动清理</span></div>
+            <div class="control">
+              <input type="range" data-key="historyDays" min="1" max="365" step="1">
+              <span class="range-value" data-for="historyDays"></span>
+            </div>
+          </div>
+          <div class="setting">
+            <div class="label"><b>记住密码</b><span>使用内核自带的密码记忆</span></div>
+            <div class="control"><button class="switch" role="switch" data-key="savePasswords"></button></div>
+          </div>
+          <div class="setting">
+            <div class="label"><b>表单自动填充</b><span>地址、姓名等信息的自动填充</span></div>
+            <div class="control"><button class="switch" role="switch" data-key="enableAutofill"></button></div>
+          </div>
+          <div class="setting">
+            <div class="label"><b>启用开发者工具</b><span>F12 打开 DevTools</span></div>
+            <div class="control"><button class="switch" role="switch" data-key="enableDevTools"></button></div>
+          </div>
+          <div class="setting">
+            <div class="label"><b>下载目录</b><span>留空使用系统「下载」文件夹</span></div>
+            <div class="control"><input class="field" type="text" data-key="downloadFolder" placeholder="C:\Users\...\Downloads" style="min-width:260px"></div>
+          </div>
+          <div class="setting">
+            <div class="label"><b>每次下载都询问位置</b><span>否则自动保存到下载目录</span></div>
+            <div class="control"><button class="switch" role="switch" data-key="askDownloadLocation"></button></div>
+          </div>
+          <div class="setting">
+            <div class="label"><b>下载完成后提示位置</b><span>在资源管理器中选中文件</span></div>
+            <div class="control"><button class="switch" role="switch" data-key="openDownloadFolderOnFinish"></button></div>
+          </div>
+          <div class="setting">
+            <div class="label"><b>清除数据</b><span>删除缓存、Cookie、历史记录</span></div>
+            <div class="control">
+              <button class="btn tonal" data-action="clearCache">清除缓存</button>
+              <button class="btn tonal" data-action="clearHistory">清除历史</button>
+              <button class="btn danger" data-action="clearAll">全部清除</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 高级 -->
+      <section class="card" id="advanced">
+        <div class="section-head">高级</div>
+        <div class="rows">
+          <div class="setting">
+            <div class="label"><b>代理服务器</b><span>例如 http://127.0.0.1:7890，留空表示不使用</span><span class="chip warn">重启生效</span></div>
+            <div class="control"><input class="field" type="text" data-key="proxyServer" placeholder="http://127.0.0.1:7890" style="min-width:240px"></div>
+          </div>
+          <div class="setting">
+            <div class="label"><b>附加启动参数</b><span>传给内核的 Chromium 参数，用空格分隔，只接受以 -- 开头的参数</span><span class="chip warn">重启生效</span></div>
+            <div class="control"><input class="field" type="text" data-key="extraArgs" placeholder="--disable-features=..." style="min-width:240px"></div>
+          </div>
+          <div class="setting">
+            <div class="label"><b>GPU 合成</b><span>关闭后改用软件合成，可绕过极少数驱动造成的画面残留，代价是滚动与视频略钝</span><span class="chip warn">重启生效</span></div>
+            <div class="control"><button class="switch" role="switch" data-key="enableGpuCompositing"></button></div>
+          </div>
+          <div class="setting">
+            <div class="label"><b>平滑滚动</b><span>关闭后滚动更直接，略省一点点 CPU</span></div>
+            <div class="control"><button class="switch" role="switch" data-key="enableSmoothScroll"></button></div>
+          </div>
+          <div class="setting">
+            <div class="label"><b>收藏夹备份</b><span>导出为浏览器通用的 HTML 书签文件，文件夹结构会保留</span></div>
+            <div class="control">
+              <button class="btn tonal" data-action="exportBookmarks">导出</button>
+              <button class="btn tonal" data-action="importBookmarks">导入</button>
+            </div>
+          </div>
+          <div class="setting">
+            <div class="label"><b>数据目录</b><span id="dataDirText">读取中…</span></div>
+            <div class="control"><button class="btn tonal" data-action="openDataFolder">打开</button></div>
+          </div>
+          <div class="setting">
+            <div class="label"><b>恢复默认设置</b><span>不会删除收藏和历史记录</span></div>
+            <div class="control"><button class="btn danger" data-action="resetSettings">恢复默认</button></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 关于 -->
+      <section class="card" id="about">
+        <div class="about-hero">
+          <div class="logo" role="img" aria-label="轻和浏览器图标"></div>
+          <div>
+            <h2 id="aboutName">轻和浏览器</h2>
+            <p id="aboutTagline">安静、克制、只保留你真正用得到的东西。</p>
+          </div>
+        </div>
+        <div class="rows">
+          <dl class="kv">
+            <dt data-i18n="about.version">浏览器版本</dt>
+            <dd id="aboutVersion">—</dd>
+            <dt data-i18n="about.kernel">内核版本</dt>
+            <dd id="aboutKernel">—</dd>
+            <dt data-i18n="about.developer">开发者</dt>
+            <dd id="aboutDeveloper">—</dd>
+            <dt data-i18n="about.os">操作系统</dt>
+            <dd id="aboutOs">—</dd>
+            <dt data-i18n="about.memory">当前内存占用</dt>
+            <dd id="aboutMemory">—</dd>
+            <dt data-i18n="about.dataDir">数据目录</dt>
+            <dd id="aboutDataDir" class="mono small">—</dd>
+          </dl>
+          <div class="setting">
+            <div class="label"><b data-i18n="about.language">界面语言</b><span>内置页面立即切换；地址栏与网页的语言偏好需要重启后生效</span></div>
+            <div class="control">
+              <select class="field" data-key="language" id="languageSelect">
+                <option value="zh-CN">简体中文</option>
+                <option value="en-US">English</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="settings-foot">所有设置都会自动保存，无需点确定。部分内核参数需要重启浏览器后生效。</div>
+    </div>
+  </div>
+</div>
+
+<script src="js/bridge.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  const $ = (id) => document.getElementById(id);
+  let state = null;
+  let settings = {};
+
+  function eachControl(fn) {
+    document.querySelectorAll("[data-key]").forEach(fn);
+  }
+
+  function unitFor(key) {
+    switch (key) {
+      case "suspendDelaySeconds": return " 秒";
+      case "discardDelayMinutes": return " 分钟";
+      case "historyDays": return " 天";
+      case "cacheSizeMb": return " MB";
+      case "quickLinksPerRow": return " 个";
+      default: return "";
+    }
+  }
+
+  function updateRangeLabel(input) {
+    const label = document.querySelector('[data-for="' + input.dataset.key + '"]');
+    if (!label) return;
+    let text = input.value + unitFor(input.dataset.key);
+    if (input.dataset.key === "discardDelayMinutes" && Number(input.value) === 0) text = "不休眠";
+    if (input.dataset.key === "cacheSizeMb" && Number(input.value) === 0) text = "不限制";
+    label.textContent = text;
+  }
+
+  function readValue(el) {
+    if (el.classList.contains("switch")) return el.getAttribute("aria-checked") === "true";
+    if (el.type === "range") return Number(el.value);
+    if (el.tagName === "SELECT") {
+      const raw = el.value;
+      if (raw !== "" && !isNaN(Number(raw))) return Number(raw);
+      return raw;
+    }
+    return el.value;
+  }
+
+  function bind() {
+    eachControl(function (el) {
+      const key = el.dataset.key;
+      const value = settings[key];
+
+      if (el.classList.contains("switch")) {
+        el.setAttribute("aria-checked", String(!!value));
+        return;
+      }
+      if (el.type === "range") {
+        if (value != null) el.value = value;
+        updateRangeLabel(el);
+        return;
+      }
+      if (el.tagName === "SELECT") {
+        // Make sure the stored value exists as an option.
+        if (value != null && !Array.from(el.options).some((o) => o.value === String(value))) {
+          const option = document.createElement("option");
+          option.value = String(value);
+          option.textContent = String(value);
+          el.appendChild(option);
+        }
+        el.value = value == null ? "" : String(value);
+        return;
+      }
+      el.value = value == null ? "" : String(value);
+    });
+  }
+
+  function save(key, value) {
+    settings[key] = value;
+    QH.post("set", { k: key, v: value });
+  }
+
+  /* v5: the swatch list comes from the shell (Theme.TabStripColors), so the page can
+     never drift out of sync with the palette the native chrome actually paints. */
+  function renderSwatches() {
+    const box = $("tabStripSwatches");
+    if (!box) return;
+    box.innerHTML = "";
+
+    const list = (state && state.swatches) || [{ hex: "", name: "默认" }];
+    const current = settings.tabStripColor || "";
+
+    list.forEach(function (entry) {
+      const value = entry.hex || "";
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "color-swatch";
+      btn.setAttribute("role", "radio");
+      btn.setAttribute("aria-checked", String(value === current));
+      btn.title = entry.name;
+      btn.dataset.color = value;
+
+      if (value) {
+        btn.style.setProperty("--swatch", value);
+        btn.style.setProperty("--swatch-ink", isDark(value) ? "#ffffff" : "#1a1b1f");
+      } else {
+        btn.style.setProperty("--swatch", "var(--md-surface-container-lowest)");
+        btn.style.setProperty("--swatch-ink", "var(--md-on-surface)");
+      }
+
+      const check = document.createElement("span");
+      check.className = "check";
+      check.textContent = "✓";
+      btn.appendChild(check);
+      box.appendChild(btn);
+    });
+  }
+
+  function isDark(hex) {
+    const raw = String(hex || "").replace("#", "");
+    if (raw.length !== 6) return false;
+    const r = parseInt(raw.slice(0, 2), 16);
+    const g = parseInt(raw.slice(2, 4), 16);
+    const b = parseInt(raw.slice(4, 6), 16);
+    return (0.299 * r + 0.587 * g + 0.114 * b) / 255 < 0.55;
+  }
+
+  function fillEngineSelect() {
+    const select = $("engineSelect");
+    select.innerHTML = "";
+    (state.engines || []).forEach(function (engine) {
+      const option = document.createElement("option");
+      option.value = engine.id;
+      option.textContent = engine.name + (engine.builtIn ? "" : "（自定义）");
+      select.appendChild(option);
+    });
+    select.value = settings.searchEngineId || "bing";
+  }
+
+  function renderCustomEngines() {
+    const box = $("customEngines");
+    box.innerHTML = "";
+    const custom = settings.customEngines || [];
+    if (custom.length === 0) {
+      box.innerHTML = '<div class="small muted" style="padding:8px 4px">还没有自定义引擎</div>';
+      return;
+    }
+    custom.forEach(function (engine, index) {
+      const row = document.createElement("div");
+      row.className = "list-item";
+      row.style.padding = "8px 4px";
+      row.innerHTML =
+        '<div class="info"><b>' + QH.esc(engine.name) + "</b><span>" + QH.esc(engine.url) + "</span></div>" +
+        '<div class="actions" style="opacity:1"><button class="btn danger small" data-remove="' + index + '">删除</button></div>';
+      row.querySelector("[data-remove]").addEventListener("click", function () {
+        const list = (settings.customEngines || []).slice();
+        list.splice(index, 1);
+        save("customEngines", list);
+        renderCustomEngines();
+        fillEngineSelect();
+      });
+      box.appendChild(row);
+    });
+  }
+
+  function updateMeta() {
+    const app = state.app || {};
+    $("dataDirText").textContent = app.dataDir || "";
+    $("memText").textContent = app.memory ? "占用 " + app.memory : "";
+    $("historyCountText").textContent = "当前共 " + (state.historyCount || 0) + " 条记录";
+
+    // 关于
+    $("aboutName").textContent = app.name || "轻和浏览器";
+    $("aboutVersion").textContent = (app.version || "—") + (app.build ? "（" + app.build + "）" : "");
+    $("aboutKernel").textContent = app.webView ? "Chromium / WebView2 " + app.webView : "—";
+    $("aboutDeveloper").textContent = app.developer || "—";
+    $("aboutOs").textContent = app.os || "—";
+    $("aboutMemory").textContent = app.memory || "—";
+    $("aboutDataDir").textContent = app.dataDir || "—";
+  }
+
+  function showTab(name) {
+    document.querySelectorAll(".settings-nav button").forEach(function (button) {
+      button.classList.toggle("active", button.dataset.target === name);
+    });
+    document.querySelectorAll(".settings-body > section").forEach(function (section) {
+      section.classList.toggle("active", section.id === name);
+    });
+    // v5: never scrollTo(0,0) here. Forcing the page back to the top on every section
+    // click was what made the right pane visibly jump; the stable min-height plus the
+    // always-reserved scrollbar gutter keeps the layout still instead.
+  }
+
+  /* ------------------------------------------------------------- search */
+
+  const searchInput = $("settingsSearch");
+  const searchClear = $("settingsSearchClear");
+  const settingsBody = document.querySelector(".settings-body");
+  let tabBeforeSearch = "general";
+
+  function currentTab() {
+    const active = document.querySelector(".settings-nav button.active");
+    return active ? active.dataset.target : "general";
+  }
+
+  function runSearch() {
+    const q = searchInput.value.trim().toLowerCase();
+    searchClear.classList.toggle("hidden", searchInput.value.length === 0);
+    const sections = document.querySelectorAll(".settings-body > section");
+
+    if (!q) {
+      if (settingsBody.classList.contains("searching")) {
+        settingsBody.classList.remove("searching");
+        sections.forEach(function (s) { s.classList.remove("search-hit"); });
+        document.querySelectorAll(".setting.search-miss").forEach(function (r) { r.classList.remove("search-miss"); });
+        $("searchEmpty").classList.add("hidden");
+        showTab(tabBeforeSearch);
+      }
+      return;
+    }
+
+    if (!settingsBody.classList.contains("searching")) tabBeforeSearch = currentTab();
+    settingsBody.classList.add("searching");
+    document.querySelectorAll(".settings-nav button").forEach(function (b) { b.classList.remove("active"); });
+
+    let total = 0;
+    sections.forEach(function (section) {
+      const navBtn = document.querySelector('.settings-nav button[data-target="' + section.id + '"]');
+      const head = section.querySelector(".section-head");
+      // A query that names the whole section (e.g. "搜索", "隐私") shows all of its rows.
+      const titleText = ((navBtn ? navBtn.textContent : "") + " " + (head ? head.textContent : "")).toLowerCase();
+      const titleHit = titleText.indexOf(q) >= 0;
+      let any = false;
+      section.querySelectorAll(".setting").forEach(function (row) {
+        const hit = titleHit || row.textContent.toLowerCase().indexOf(q) >= 0;
+        row.classList.toggle("search-miss", !hit);
+        if (hit) { any = true; total++; }
+      });
+      section.classList.toggle("search-hit", any);
+    });
+    $("searchEmpty").classList.toggle("hidden", total > 0);
+  }
+
+  searchInput.addEventListener("input", runSearch);
+  searchInput.addEventListener("keydown", function (event) {
+    if (event.key === "Escape") { searchInput.value = ""; runSearch(); }
+  });
+  searchClear.addEventListener("click", function () {
+    searchInput.value = "";
+    runSearch();
+    searchInput.focus();
+  });
+  // Ctrl+F on this page jumps to the settings search instead of the browser find bar.
+  document.addEventListener("keydown", function (event) {
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "f") {
+      event.preventDefault();
+      searchInput.focus();
+      searchInput.select();
+    }
+  });
+
+  function renderAll() {
+    bind();
+    renderSwatches();
+    fillEngineSelect();
+    renderCustomEngines();
+    updateMeta();
+    QH.applyI18n(document);
+  }
+
+  /* ------------------------------------------------------------- wiring */
+
+  /* Only settings the user actually touched are written back. Chromium restores form
+     state (and can fire change events) when a page is revisited; without this guard a
+     restored value would be saved as if the user had picked it. */
+  let interacted = false;
+  document.addEventListener("pointerdown", function () { interacted = true; }, true);
+  document.addEventListener("keydown", function () { interacted = true; }, true);
+
+  document.querySelectorAll(".settings-nav button").forEach(function (button) {
+    button.addEventListener("click", function () {
+      if (searchInput.value) { searchInput.value = ""; runSearch(); }
+      showTab(button.dataset.target);
+      try { history.replaceState(null, "", "#" + button.dataset.target); } catch (e) { /* ignore */ }
+    });
+  });
+
+  document.addEventListener("change", function (event) {
+    const el = event.target;
+    if (!el.dataset || !el.dataset.key) return;
+    if (el.classList.contains("switch")) return;
+    if (!interacted) return;
+    const next = readValue(el);
+    if (String(settings[el.dataset.key]) === String(next)) return;
+    save(el.dataset.key, next);
+    if (el.type === "range") updateRangeLabel(el);
+    if (el.dataset.key === "language") QH.applyLanguage();
+  });
+
+  document.addEventListener("input", function (event) {
+    const el = event.target;
+    if (el.type === "range") updateRangeLabel(el);
+  });
+
+  document.addEventListener("click", function (event) {
+    const el = event.target;
+
+    if (el.classList && el.classList.contains("switch") && el.dataset.key) {
+      if (!interacted) return;
+      const next = el.getAttribute("aria-checked") !== "true";
+      el.setAttribute("aria-checked", String(next));
+      save(el.dataset.key, next);
+      return;
+    }
+
+    /* v5 BUGFIX: use closest(), not classList on event.target. v4 checked
+       `event.target.classList.contains("color-swatch")`, but the tick span sat on top of
+       the button with `position:absolute; inset:0`, so a click in the middle always hit
+       the span and the handler never fired — which is why "外观 → 状态栏颜色" appeared
+       to do nothing at all. */
+    const swatch = el.closest ? el.closest(".color-swatch") : null;
+    if (swatch) {
+      const value = swatch.dataset.color || "";
+      document.querySelectorAll(".color-swatch").forEach(function (sw) {
+        sw.setAttribute("aria-checked", String(sw === swatch));
+      });
+      save("tabStripColor", value);
+      return;
+    }
+
+    const action = el.dataset ? el.dataset.action : null;
+    if (!action) return;
+
+    switch (action) {
+      case "addEngine": {
+        const name = $("ceName").value.trim();
+        const url = $("ceUrl").value.trim();
+        if (!name || !url) { QH.toast("请填写名称和搜索地址"); return; }
+        if (!/^https?:\/\//i.test(url)) { QH.toast("搜索地址必须以 http:// 或 https:// 开头"); return; }
+        const list = (settings.customEngines || []).slice();
+        list.push({
+          id: "custom-" + Date.now(),
+          name: name,
+          url: url.indexOf("{q}") >= 0 ? url : url + "{q}",
+          shortcut: name,
+          color: "#0B57D0",
+          builtIn: false
+        });
+        save("customEngines", list);
+        $("ceName").value = "";
+        $("ceUrl").value = "";
+        renderCustomEngines();
+        QH.toast("已添加搜索引擎「" + name + "」");
+        break;
+      }
+      case "setHomeCurrent":
+        QH.post("action", { a: "setHomeCurrentPage" });
+        break;
+      case "clearCache":
+        QH.post("action", { a: "clearCache" });
+        break;
+      case "clearHistory":
+        if (!confirm("确定清除全部历史记录吗？")) return;
+        QH.post("action", { a: "clearHistory" });
+        break;
+      case "clearAll":
+        if (!confirm("将清除缓存、Cookie 和全部历史记录，确定吗？")) return;
+        QH.post("action", { a: "clearAll" });
+        break;
+      case "trimMemory":
+        QH.post("action", { a: "trimMemory" });
+        break;
+      case "hibernateOthers":
+        QH.post("action", { a: "hibernateOthers" });
+        break;
+      case "exportBookmarks":
+        QH.post("action", { a: "exportBookmarks" });
+        break;
+      case "importBookmarks":
+        QH.post("action", { a: "importBookmarks" });
+        break;
+      case "openDataFolder":
+        QH.post("action", { a: "openDataFolder" });
+        break;
+      case "resetSettings":
+        if (!confirm("恢复默认设置？收藏和历史不会被删除。")) return;
+        QH.post("action", { a: "resetSettings" });
+        break;
+    }
+  });
+
+  QH.on("done", function (payload) {
+    if (!payload) return;
+    if (payload.count != null) QH.toast("已导入 " + payload.count + " 条收藏");
+    else if (payload.ok === false && payload.reason) QH.toast("操作失败：" + payload.reason);
+    else if (payload.ok === false && payload.cancelled) { /* dialog dismissed */ }
+    else if (payload.ok) QH.toast("完成");
+    if (payload.ok) QH.refreshState();
+  });
+
+  QH.on("imported", function (payload) {
+    if (payload) QH.toast("已导入 " + payload.count + " 条收藏");
+    QH.refreshState();
+  });
+
+  QH.on("memory", function (payload) {
+    if (!payload) return;
+    $("memText").textContent = "释放 " + payload.freed + "，现在占用 " + payload.totalText;
+    QH.toast("已释放 " + payload.freed);
+  });
+
+  QH.on("saved", function (payload) {
+    if (payload && payload.restart) $("restartChip").classList.remove("hidden");
+    if (payload && payload.key === "homePage" && payload.value) {
+      const el = document.querySelector('[data-key="homePage"]');
+      if (el) el.value = payload.value;
+      QH.toast("已把当前页面设为主页");
+    }
+  });
+
+  QH.on("reset", function (payload) {
+    if (payload && payload.settings) {
+      settings = payload.settings;
+      renderAll();
+      QH.toast("已恢复默认设置");
+    }
+  });
+
+  QH.on("init", function (payload) {
+    state = payload;
+    settings = payload.settings || {};
+    renderAll();
+  });
+
+  QH.ready("settings").then(function (payload) {
+    if (!payload) return;
+    state = payload;
+    settings = payload.settings || {};
+    renderAll();
+
+    const hash = (location.hash || "").replace("#", "");
+    showTab(hash || "general");
+    window.addEventListener("hashchange", function () {
+      showTab((location.hash || "").replace("#", "") || "general");
+    });
+  });
+})();
+</script>
+</body>
+</html>

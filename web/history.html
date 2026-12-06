@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>历史记录</title>
+<link rel="stylesheet" href="css/app.css">
+<style>
+  /* v5: the day group header is an MD3 surface-container band, and the per-row time is a
+     tonal chip. v4 painted the header with a flat grey and the selected row with a
+     saturated accent that read as purple — both are called out in the v5 guide. */
+  .day-head {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+    min-height: var(--sp-10);
+    padding: 0 var(--sp-5);
+    background: var(--md-surface-container);
+    color: var(--md-on-surface-variant);
+    font-size: var(--fs-label);
+    font-weight: 600;
+    letter-spacing: .4px;
+  }
+
+  .day-head .count { font-weight: 400; }
+
+  .time-chip {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    height: 24px;
+    padding: 0 var(--sp-2);
+    border-radius: var(--r-s);
+    background: var(--md-surface-container-high);
+    color: var(--md-on-surface-variant);
+    font-size: var(--fs-label);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .list-item.selected .time-chip {
+    background: var(--md-surface-container-lowest);
+    color: var(--md-on-secondary-container);
+  }
+
+  .list-item { cursor: pointer; }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="page-head">
+    <h1 data-i18n="page.history">历史记录</h1>
+    <span class="meta" id="count"></span>
+    <span class="spacer"></span>
+    <input class="field" type="search" id="q" placeholder="搜索历史记录" style="width:240px">
+    <button class="btn danger" id="clearAll" data-i18n="common.clear">清空</button>
+  </div>
+
+  <div class="card list" id="list"></div>
+</div>
+
+<script src="js/bridge.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  const $ = (id) => document.getElementById(id);
+  let items = [];
+  let total = 0;
+  let query = "";
+  let timer = null;
+  let selectedUrl = null;
+
+  function request() {
+    QH.post("history.list", { q: query, limit: 400 });
+  }
+
+  function render() {
+    const box = $("list");
+    $("count").textContent = total ? QH.t("history.count", { n: total }) : "";
+    box.innerHTML = "";
+
+    if (items.length === 0) {
+      box.innerHTML =
+        '<div class="empty"><b>' + QH.esc(query ? QH.t("history.noMatch") : QH.t("history.empty")) + "</b>" +
+        QH.esc(query ? QH.t("history.noMatchHint") : QH.t("history.emptyHint")) + "</div>";
+      return;
+    }
+
+    // Count per day so the header can say "今天 · 12 条".
+    const perDay = new Map();
+    items.forEach(function (item) {
+      perDay.set(item.day, (perDay.get(item.day) || 0) + 1);
+    });
+
+    let currentDay = null;
+    items.forEach(function (item) {
+      if (item.day !== currentDay) {
+        currentDay = item.day;
+        const head = document.createElement("div");
+        head.className = "day-head";
+        head.innerHTML =
+          "<span>" + QH.esc(QH.dayLabel(item.day)) + "</span>" +
+          '<span class="count">' + perDay.get(item.day) + " 条</span>";
+        box.appendChild(head);
+      }
+
+      const row = document.createElement("div");
+      row.className = "list-item" + (item.url === selectedUrl ? " selected" : "");
+      row.innerHTML =
+        '<div class="avatar" style="background:' + QH.colorFor(item.host || item.url) + '">' +
+        QH.esc(QH.initial(item.title, item.url)) + "</div>" +
+        '<div class="info"><b>' + QH.esc(item.title || item.url) + "</b>" +
+        "<span>" + QH.esc(item.url) + "</span></div>" +
+        '<span class="time-chip">' + QH.esc(item.when ? item.when.slice(11) : "") + "</span>" +
+        '<div class="actions">' +
+        '<button class="btn small" data-open="1">' + QH.esc(QH.t("common.open")) + "</button>" +
+        '<button class="btn danger small" data-del="1">' + QH.esc(QH.t("common.delete")) + "</button></div>";
+
+      row.addEventListener("click", function (event) {
+        if (event.target.closest("button")) return;
+        selectedUrl = item.url;
+        document.querySelectorAll(".list-item.selected").forEach(function (node) { node.classList.remove("selected"); });
+        row.classList.add("selected");
+      });
+      row.addEventListener("dblclick", function (event) {
+        if (event.target.closest("button")) return;
+        QH.post("nav", { url: item.url });
+      });
+      row.querySelector("[data-open]").addEventListener("click", function () {
+        QH.post("nav", { url: item.url });
+      });
+      row.querySelector("[data-del]").addEventListener("click", function () {
+        QH.post("history.delete", { url: item.url });
+      });
+      box.appendChild(row);
+    });
+  }
+
+  QH.on("history", function (payload) {
+    if (!payload) return;
+    items = payload.items || [];
+    total = payload.total || items.length;
+    render();
+  });
+
+  QH.on("history.deleted", function () { request(); });
+  QH.on("done", function () { request(); });
+  QH.on("language", function () { render(); });
+
+  $("q").addEventListener("input", function () {
+    clearTimeout(timer);
+    timer = setTimeout(function () {
+      query = $("q").value.trim();
+      selectedUrl = null;
+      request();
+    }, 180);
+  });
+
+  $("clearAll").addEventListener("click", function () {
+    if (confirm("清空全部历史记录？此操作不可撤销。")) {
+      selectedUrl = null;
+      QH.post("history.clear");
+    }
+  });
+
+  QH.ready("history").then(function () {
+    QH.applyI18n(document);
+    request();
+  });
+})();
+</script>
+</body>
+</html>
